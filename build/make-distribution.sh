@@ -148,7 +148,7 @@ function build_service {
       | tail -n 1)
 
   echo "Celeborn version is $VERSION"
-  echo "Making apache-celeborn-$VERSION-$NAME.tgz"
+  echo "Making celeborn-$VERSION-$NAME.tgz"
 
   echo "Celeborn $VERSION$GITREVSTRING" > "$DIST_DIR/RELEASE"
   echo "Build flags: $@" >> "$DIST_DIR/RELEASE"
@@ -308,7 +308,7 @@ function sbt_build_service {
   SCALA_VERSION=$("$SBT" -no-colors "Show / scalaBinaryVersion" | awk '/\[info\]/{ver=$2} END{print ver}')
 
   echo "Celeborn version is $VERSION"
-  echo "Making apache-celeborn-$VERSION-$NAME.tgz"
+  echo "Making celeborn-$VERSION-$NAME.tgz"
 
   echo "Celeborn $VERSION$GITREVSTRING" > "$DIST_DIR/RELEASE"
   echo "Build flags: $@" >> "$DIST_DIR/RELEASE"
@@ -555,7 +555,7 @@ if [[ -f $"$PROJECT_DIR/LICENSE-binary" ]]; then
 fi
 
 # Create tarball
-TARDIR_NAME="apache-celeborn-$VERSION-$NAME"
+TARDIR_NAME="celeborn-$VERSION-$NAME"
 TARDIR="$PROJECT_DIR/$TARDIR_NAME"
 rm -rf "$TARDIR"
 cp -R "$DIST_DIR" "$TARDIR"
@@ -563,5 +563,5 @@ TAR="tar"
 if [ "$(uname -s)" = "Darwin" ]; then
   TAR="tar --no-mac-metadata --no-xattrs --no-fflags"
 fi
-$TAR -czf "apache-celeborn-$VERSION-$NAME.tgz" -C "$PROJECT_DIR" "$TARDIR_NAME"
+$TAR -czf "celeborn-$VERSION-$NAME.tgz" -C "$PROJECT_DIR" "$TARDIR_NAME"
 rm -rf "$TARDIR"
