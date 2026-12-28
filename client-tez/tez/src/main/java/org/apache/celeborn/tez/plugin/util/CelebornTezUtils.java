@@ -34,9 +34,7 @@ public class CelebornTezUtils {
   private static final Logger LOG = LoggerFactory.getLogger(CelebornTezUtils.class);
 
   public static final String TEZ_PREFIX = "tez.";
-  /** Java arrays are indexed by a signed int; Hadoop caps sort buffers at 2047 MiB. */
   public static final int MAX_SORT_BUFFER_BYTES = 2047 << 20;
-
   public static final String TEZ_CELEBORN_LM_HOST = "celeborn.lifecycleManager.host";
   public static final String TEZ_CELEBORN_LM_PORT = "celeborn.lifecycleManager.port";
   public static final String TEZ_CELEBORN_APPLICATION_ID = "celeborn.applicationId";
