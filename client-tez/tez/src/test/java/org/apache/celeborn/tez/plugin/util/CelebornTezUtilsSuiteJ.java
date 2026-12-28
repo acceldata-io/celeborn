@@ -28,26 +28,48 @@ import org.apache.celeborn.common.exception.CelebornRuntimeException;
 public class CelebornTezUtilsSuiteJ {
 
   @Test
-  public void testCapSortBufferBytesKeepsSafeSizes() {
-    assertEquals(1024 << 20, CelebornTezUtils.capSortBufferBytes(1024L << 20));
-    assertEquals(
-        CelebornTezUtils.MAX_SORT_BUFFER_BYTES,
-        CelebornTezUtils.capSortBufferBytes(CelebornTezUtils.MAX_SORT_BUFFER_BYTES));
+  public void testCapSortBufferBytesBoundariesAndOverflow() {
+    long max = CelebornTezUtils.MAX_SORT_BUFFER_BYTES;
+
+    assertEquals(1, CelebornTezUtils.capSortBufferBytes(1L));
+    assertEquals(1024L << 20, CelebornTezUtils.capSortBufferBytes(1024L << 20));
+    assertEquals(max, CelebornTezUtils.capSortBufferBytes(max));
+
+    long[] oversized = {
+      max + 1,
+      2048L << 20,
+      3000L << 20,
+      4055L << 20,
+      4095L << 20,
+      4096L << 20,
+      4097L << 20,
+      5000L << 20,
+      6144L << 20,
+      (long) Integer.MAX_VALUE + 1
+    };
+
+    for (long size : oversized) {
+      assertEquals(max, CelebornTezUtils.capSortBufferBytes(size));
+    }
   }
 
   @Test
-  public void testCapSortBufferBytesCapsOverflowingAssignment() {
-    long assignedBytes = 4055L << 20;
-    assertEquals(-42991616, (int) assignedBytes);
-    int capped = CelebornTezUtils.capSortBufferBytes(assignedBytes);
-    assertEquals(CelebornTezUtils.MAX_SORT_BUFFER_BYTES, capped);
-    assertTrue(capped > 0);
+  public void testRawCastOverflowsForOversizedAssignments() {
+    assertEquals(Integer.MIN_VALUE, (int) (2048L << 20));
+    assertEquals(-42991616, (int) (4055L << 20));
+    assertEquals(0, (int) (4096L << 20));
+    assertEquals(1 << 20, (int) (4097L << 20));
   }
 
   @Test
   public void testCapSortBufferBytesRejectsNonPositiveSize() {
+    assertRejectsNonPositive(0L);
+    assertRejectsNonPositive(-1L);
+  }
+
+  private static void assertRejectsNonPositive(long requestedBytes) {
     try {
-      CelebornTezUtils.capSortBufferBytes(0);
+      CelebornTezUtils.capSortBufferBytes(requestedBytes);
       fail("Expected CelebornRuntimeException for a non-positive sort buffer");
     } catch (CelebornRuntimeException e) {
       assertTrue(e.getMessage().contains("must be positive"));
