@@ -115,7 +115,7 @@ public class CelebornOrderedPartitionedKVOutput extends OrderedPartitionedKVOutp
             getContext(),
             conf,
             getNumPhysicalOutputs(),
-            (int) memoryUpdateCallbackHandler.getMemoryAssigned(),
+            capSortBufferBytes(memoryUpdateCallbackHandler.getMemoryAssigned()),
             celebornTezWriter,
             celebornConf);
     setParentPrivateField(this, "sorter", sorter);

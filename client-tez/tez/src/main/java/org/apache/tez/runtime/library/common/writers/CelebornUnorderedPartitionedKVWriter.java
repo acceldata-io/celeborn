@@ -43,6 +43,7 @@ import org.slf4j.LoggerFactory;
 
 import org.apache.celeborn.client.CelebornTezWriter;
 import org.apache.celeborn.common.CelebornConf;
+import org.apache.celeborn.tez.plugin.util.CelebornTezUtils;
 
 public class CelebornUnorderedPartitionedKVWriter extends KeyValuesWriter {
   private static final Logger Logger =
@@ -136,12 +137,13 @@ public class CelebornUnorderedPartitionedKVWriter extends KeyValuesWriter {
     if (availableMemory == 0) {
       availableMemory = 64 * 1024 * 1024;
     }
+    int sortBufferBytes = CelebornTezUtils.capSortBufferBytes(availableMemory);
     pusher =
         new CelebornSortBasedPusher(
             keySerializer,
             valSerializer,
-            (int) availableMemory,
-            (int) (availableMemory * 0.8),
+            sortBufferBytes,
+            (int) (sortBufferBytes * 0.8),
             null,
             outputRecordBytesCounter,
             outputRecordsCounter,
